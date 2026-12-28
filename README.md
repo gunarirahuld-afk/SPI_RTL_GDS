@@ -27,6 +27,14 @@ vvp spi_sim
 gtkwave spi.vcd
 ```
 
+The testbench also accepts a divider override, including values larger than
+the original 16-bit counter could represent:
+
+```bash
+iverilog -g2012 -Ptb_spi_master_slave.CLK_DIV=70000 -o spi_sim_long spi_master.sv spi_slave.sv spi_master_slave_top.sv tb_spi_master_slave.sv
+vvp spi_sim_long
+```
+
 Expected output:
 
 ```text

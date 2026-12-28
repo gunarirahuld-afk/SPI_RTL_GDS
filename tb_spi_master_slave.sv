@@ -1,6 +1,8 @@
 `timescale 1ns/1ps
 
-module tb_spi_master_slave;
+module tb_spi_master_slave #(
+    parameter CLK_DIV = 4
+);
 
     logic       clk;
     logic       rst;
@@ -18,7 +20,7 @@ module tb_spi_master_slave;
     logic       spi_cs_n;
 
     spi_master_slave_top #(
-        .CLK_DIV(4)
+        .CLK_DIV(CLK_DIV)
     ) dut (
         .clk(clk),
         .rst(rst),
@@ -43,7 +45,14 @@ module tb_spi_master_slave;
     initial begin
         $dumpfile("spi.vcd");
         $dumpvars(0, tb_spi_master_slave);
+    end
 
+    initial begin
+        #(CLK_DIV * 160 + 1000);
+        $fatal(1, "Timed out waiting for SPI transfer to complete");
+    end
+
+    initial begin
         rst = 1'b1;
         start = 1'b0;
         master_tx_data = 8'hA5;
@@ -69,13 +78,17 @@ module tb_spi_master_slave;
 
         if (master_rx_data == slave_tx_data)
             $display("MASTER RX TEST: PASS");
-        else
+        else begin
             $display("MASTER RX TEST: FAIL");
+            $fatal(1, "Master received %h, expected %h", master_rx_data, slave_tx_data);
+        end
 
         if (slave_rx_data == master_tx_data)
             $display("SLAVE RX TEST: PASS");
-        else
+        else begin
             $display("SLAVE RX TEST: FAIL");
+            $fatal(1, "Slave received %h, expected %h", slave_rx_data, master_tx_data);
+        end
 
         #20;
         $finish;
