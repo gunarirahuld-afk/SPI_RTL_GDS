@@ -18,7 +18,13 @@ module spi_master #(
     logic [7:0] tx_shift;
     logic [7:0] rx_shift;
     logic [2:0] bit_count;
-    logic [15:0] clk_count;
+    localparam CLK_COUNT_WIDTH = (CLK_DIV <= 1) ? 1 : $clog2(CLK_DIV);
+    logic [CLK_COUNT_WIDTH-1:0] clk_count;
+
+    initial begin
+        if (CLK_DIV < 1)
+            $fatal(1, "CLK_DIV must be at least 1");
+    end
 
     always_ff @(posedge clk) begin
         if (rst) begin
